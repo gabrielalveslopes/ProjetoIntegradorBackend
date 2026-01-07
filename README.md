@@ -70,7 +70,7 @@ Criar um **sistema completo de apoio ao diagnóstico** composto por:
 
 ---
 
-## 🗂 Estrutura do Projeto (Atualizada)
+## 🗂 Estrutura do Projeto 
 
 ```text
 projeto_sad/
