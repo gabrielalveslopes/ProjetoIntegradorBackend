@@ -1,258 +1,157 @@
-# Sistema de Diagnóstico Termográfico -- Projeto Integrador
+# Sistema de Diagnóstico Termográfico — Projeto Integrador
 
-Este repositório contém o **projeto integrador completo**, desenvolvido
-com foco em diagnóstico termográfico, auditoria, conformidade ANVISA
-(RDC 330/2019), integração com **WEKA via CSI**, segurança, logs
-estruturados e emissão de laudos.
+Este repositório contém o **projeto integrador completo**, desenvolvido em **Python/Django**, 
+com foco em diagnóstico termográfico, segurança, auditoria e integração de Inteligência Artificial.
+O sistema opera sob uma arquitetura **Monolítica Modular**, garantindo a comunicação fluida entre o Núcleo
+(Backend), o Simulador de Exames e o Motor de IA (Weka), utilizando padrões de projeto avançados como o **Adapter**.
 
-------------------------------------------------------------------------
+---
 
-# 📌 Objetivo Geral do Sistema
+## 📌 Objetivo Geral do Sistema
 
 Criar um **sistema completo de apoio ao diagnóstico** composto por:
+* ✅ **Cadastro e gerenciamento seguro** de pacientes (Base Sólida).
+* ✅ **Simulação Avançada:** Geração de dados clínicos e vínculo com imagens termográficas reais.
+* ✅ **Integração IA:** Comunicação estruturada com módulo WEKA via **Padrão Adapter**.
+* ✅ **Padronização:** Formatação automática de dados sensíveis (CPF) e conformidade com requisitos da ANVISA.
+* ✅ **Automação:** Ferramentas para geração de lotes de exames para testes de carga.
+
+---
+
+## 🛡 Tecnologias e Arquitetura
+
+* **Linguagem:** Python 3.x
+* **Framework:** Django & Django REST Framework
+* **Banco de Dados:** SQLite (Desenvolvimento)
+* **Design Pattern:** Adapter Pattern (Para desacoplamento do módulo de IA)
+* **Segurança:** Sanitização de dados, Hash de senhas e proteção contra CSRF.
+
+---
+
+## 👥 Status das Entregas 
+
+### 🔹 Aluno 1 — ANVISA & Compliance
+* **Regulamentação:** Estudo aprofundado e mapeamento da norma **RDC 330/2019**.
+* **Requisitos:** Definição dos requisitos mínimos de segurança, auditoria e criação do checklist de conformidade.
+* **Avaliação:** Análise de critérios para rastreabilidade, integridade, versionamento e registro de IPs.
+
+### 🔹 Aluno 2 — Sistema de Auditoria (Logs)
+* **Logs Estruturados:** Implementação de registros de auditoria detalhados.
+* **Rastreabilidade:** Registro obrigatório no Banco de Dados para eventos de: Login/Logout, operações de escrita/leitura e acesso a dados sensíveis.
+* **Laudos:** Definição dos parâmetros para geração e impressão de laudos auditáveis.
+
+### 🔹 Aluno 3 — Segurança e Criptografia
+* **Proteção de Dados:** Implementação de Criptografia AES para campos sensíveis.
+* **Controle de Acesso (RBAC):** Definição de papéis e permissões (Administrador, Médico, Auditor).
+* **Blindagem:** Implementação de validações de segurança contra SQL Injection e tratamento de entradas malformadas.
+
+### 🔹 Aluno 4 — Arquitetura Base & Integração (Tech Lead)
+* **Definição da Arquitetura:** Estruturação inicial do projeto Django, configurações de segurança (`settings.py`) e rotas principais (`urls.py`).
+* **Modelagem de Dados:** Criação da estrutura do Paciente (Núcleo) e regras de negócio.
+* **Sanitização:** Implementação da formatação automática de CPF (`000.000.000-00`) em todo o sistema.
+* **Integração Final:** Conexão dos módulos do Aluno 6 (Simulador) e Aluno 7/8 (IA) ao sistema central.
+
+### 🔹 Aluno 5 — CRUD & Interface
+* Endpoints para cadastro, edição e consulta de pacientes.
+* Validação de campos obrigatórios conforme regras de negócio da base criada pelo Aluno 4.
+
+### 🔹 Aluno 6 — Simulador de Dados
+* Geração de dados demográficos e clínicos fictícios (biblioteca `Faker`).
+* **Vínculo com Imagens Reais:** O simulador seleciona termografias reais de um repositório controlado (`media/`) para garantir fidelidade visual.
+* API interna para fornecimento de dados de teste.
+
+### 🔹 Aluno 7 — WEKA (Módulo IA)
+* Estruturação do módulo de Inteligência Artificial.
+* Definição das regras de classificação e endpoints de monitoramento de status do motor.
+
+### 🔹 Aluno 8 — Adaptador WEKA (Integração)
+* **Implementação do Adapter Pattern:** Criação de uma camada de tradução que isola o Django da complexidade do motor Weka (Java).
+* **Simulação de Diagnóstico:** O adaptador recebe os dados do simulador e retorna classificações (Benigno/Maligno/Cisto) via JSON, permitindo testes de front-end rápidos e desacoplados.
+
+---
+
+## 🗂 Estrutura do Projeto (Atualizada)
+
+```text
+projeto_sad/
+│
+├── manage.py             # Gerenciador do Django
+├── db.sqlite3            # Banco de Dados (Pré-configurado)
+│
+├── projeto_sad/          # Configurações Globais 
+│   ├── settings.py
+│   └── urls.py           # Roteamento Central
+│
+├── nucleo/               # App Base: Pacientes e Segurança 
+│   ├── models.py
+│   └── views.py
+│
+├── simulador/            # App Gerador de Exames 
+│   ├── services.py       # Lógica de geração e busca de imagens reais
+│   └── admin.py          # Automação de lotes
+│
+├── weka/                 # App Motor IA 
+│   └── views.py          # Monitoramento de status
+│
+├── weka_adapter/         # App Adaptador 
+│   └── adapters.py       # Padrão Adapter (Lógica de Classificação)
+│
+└── media/                # Repositório de Arquivos
+    └── simulador_imagens/ # Imagens termográficas reais 
 
--   Cadastro e gerenciamento de pacientes\
--   Simulação e processamento de imagens termográficas\
--   Comunicação real ou simulada com o **WEKA**\
--   Registro e auditoria completa das operações\
--   Geração de diagnósticos e laudos\
--   Conformidade com requisitos da **ANVISA -- RDC 330/2019**\
--   Segurança, criptografia, rastreabilidade e controle de acesso
-
-------------------------------------------------------------------------
-
-# 🛡 Requisitos Gerais do Projeto
-
--   [ ] Conformidade ANVISA: Software regulamentado para saúde\
--   [ ] Auditabilidade total: logs rastreáveis para todas as ações\
--   [ ] Tela de login obrigatória\
--   [ ] Comunicação com **WEKA via CSI (Command Script Interface)**\
--   [ ] Simulação inicial com dados fictícios\
--   [ ] Registro de diagnósticos no banco de dados\
--   [ ] Relatórios por paciente e por período
-
-------------------------------------------------------------------------
-
-# 👥 Distribuição das Atividades por Aluno
-
-## **Aluno 1 -- Especialista ANVISA**
-
--   Estudo da regulamentação **RDC 330/2019**
--   Definição de requisitos mínimos de segurança e auditoria
--   Criação do checklist de conformidade
--   Avaliação de rastreabilidade, integridade, versionamento e IPs
-
-------------------------------------------------------------------------
-
-## **Aluno 2 -- Sistema de Auditoria**
-
--   Implementação de logs estruturados (ex.: structlog)
--   Criação da tabela de auditoria no BD
--   Registro obrigatório para:
-    -   Login / logout\
-    -   Operações críticas\
-    -   Acesso a dados sensíveis\
-    -   Geração e impressão de laudos\
-    -   Erros do sistema
-
-------------------------------------------------------------------------
-
-## **Aluno 3 -- Segurança e Criptografia**
-
--   Criptografia AES para dados sensíveis\
--   Implementação de RBAC (admin, médico, auditor)\
--   Validações contra SQL Injection e entradas malformadas
-
-- ⚠ A chave do .env é a MESMA para todos os alunos, senão ninguém abre nada.
-
-------------------------------------------------------------------------
-
-## **Aluno 4 -- Modelo de Dados**
-
--   Criação das tabelas regulatórias:
-    -   **Paciente**\
-    -   **Diagnóstico**\
-    -   **Laudo**\
-    -   **Histórico e auditoria**
-
-------------------------------------------------------------------------
-
-## **Aluno 5 -- CRUD de Pacientes**
-
--   Endpoints para cadastro, edição e consulta\
--   Validação ANVISA de campos obrigatórios\
--   Geração automática de **UUID** do paciente\
--   Registro de data/hora do diagnóstico
-
-------------------------------------------------------------------------
-
-## **Aluno 6 -- Simulador de Dados**
-
--   Geração de pacientes fictícios (**Faker**)\
--   Criação de imagens de termografia simuladas\
--   Gerador de resultados aleatórios (modo simulado)
-
-------------------------------------------------------------------------
-
-## **Aluno 7 -- Especialista WEKA**
-
--   Estudo da documentação e CSI\
--   Preparação dos scripts de classificação\
--   Testes iniciais via terminal
-
-------------------------------------------------------------------------
-
-## **Aluno 8 -- Adaptador WEKA**
-
--   Implementação da comunicação via **Command Script Interface**\
--   Encapsulamento das chamadas WEKA\
--   Tratamento de erros e tempos limite
-
-------------------------------------------------------------------------
-
-## **Aluno 9 -- Simulador WEKA**
-
--   Implementação dos modos:
-    -   **Real** (via WEKA CSI)\
-    -   **Simulado** (respostas randômicas)\
--   Fallback automático\
--   Logs integrados para auditoria
-
-------------------------------------------------------------------------
-
-## **Aluno 10 -- Gerador de Laudos**
-
--   Template PDF conforme requisitos ANVISA\
--   Inclusão de:
-    -   Profissional responsável\
-    -   IP de emissão\
-    -   Código de verificação\
-    -   Versão do modelo IA/WEKA
-
-------------------------------------------------------------------------
-
-## **Aluno 11 -- Interface de Diagnóstico**
-
--   Endpoint para registrar diagnóstico\
--   Associação com paciente, usuário e arquivo de origem\
--   Integração com auditoria
-
-------------------------------------------------------------------------
-
-## **Aluno 12 -- Relatórios e Auditoria**
-
--   Relatórios por:
-    -   Paciente\
-    -   Período\
-    -   Profissional\
-    -   Conformidade ANVISA\
--   Dashboard de auditoria e rastreabilidade
-
-------------------------------------------------------------------------
-
-# 🗂 Estrutura Recomendada do Repositório
-
-    /database
-        ├── create_tables.sql
-        └── seed_data.sql
-
-    /backend
-        ├── src/
-        ├── controllers/
-        ├── models/
-        ├── services/
-        ├── weka/
-        ├── logs/
-        ├── README.md
-        └── ...
-
-    /docs
-        ├── checklist_anvisa.pdf
-        ├── diagramas_der.png
-        ├── documentacao_weka.md
-        └── ...
-
-    /frontend
-        ├── tela_login.html
-        ├── dashboard.html
-        └── ...
-
-------------------------------------------------------------------------
-
-# 🔒 Conformidade ANVISA -- RDC 330/2019
-
-Este projeto segue os pontos essenciais:
-
-### ✔ Auditoria completa
-
-Todos os acessos são registrados com: - data e hora\
-- id do usuário\
-- ação realizada\
-- recurso acessado\
-- IP de origem
-
-### ✔ Rastreabilidade
-
-Logs não são apagáveis (protegidos por política).\
-Cada laudo possui código de verificação único.
-
-### ✔ Versionamento
-
-Toda alteração de laudo gera histórico.
-
-### ✔ Segurança
-
-Criptografia AES para dados sensíveis.\
-Controle de acesso baseado em papéis (RBAC).
-
-------------------------------------------------------------------------
-
-# 🧪 Simulador + WEKA + CSI
-
-O sistema possui dois modos:
-
-### **Modo Simulado**
-
--   Dados gerados pelo Faker\
--   Classificação aleatória\
--   Ideal para versão inicial
-
-### **Modo Real**
-
--   Comunicação via **WEKA CLI / CSI**\
--   Envio da imagem ou vetor de características\
--   Recebimento do diagnóstico\
--   Registro no BD
-
-O módulo WEKA é completamente logado na auditoria.
-
-------------------------------------------------------------------------
-
-# 📥 Execução
-
-1.  Criar o banco de dados:
-
-```{=html}
-<!-- -->
 ```
-    mysql < database/create_tables.sql
+## 📥 Como Rodar o Projeto
 
-2.  Carregar dados de teste:
+Este projeto já inclui o banco de dados pré-populado e as dependências configuradas para facilitar a apresentação.
 
-```{=html}
-<!-- -->
+### 1. Pré-requisitos
+* Python 3.8 ou superior instalado.
+
+### 2. Instalação
+Clone o repositório e entre na pasta:
+```bash
+git clone <https://github.com/limaamorim/ProjetoIntegradorBackend.git>
+cd projeto_sad
 ```
-    mysql < database/seed_data.sql
+Crie e ative um ambiente virtual (Recomendado):
+```bash
+python -m venv venv
 
-3.  Iniciar o backend:
+# Windows:
+venv\Scripts\activate
 
-```{=html}
-<!-- -->
+# Linux/Mac:
+source venv/bin/activate
 ```
-    npm install
-    npm run dev
+Instale as dependências:
+```bash
+pip install django djangorestframework faker
+```
+### 3. Execução
+Inicie o servidor de desenvolvimento:
+```bash
+python manage.py runserver
+```
+### 4. Testando a Integração
+* **Acesso ao Painel Admin:** Abra http://127.0.0.1:8000/admin/
+    * **Usuário:** `Admsad`
+    * **Senha:** `Admsad123`
+* **API Simulador:** http://127.0.0.1:8000/simulador/gerar/
+* **API Adaptador IA:** http://127.0.0.1:8000/weka-adapter/classificar/
 
-4.  Iniciar o frontend: Abra o arquivo `index.html`.
+## 🧪 Funcionalidade de Automação (Destaque)
+
+Para facilitar a auditoria e os testes de carga, foi implementada uma **Action no Django Admin**:
+
+1.  Acesse a aba **Simulações** no Admin.
+2.  Selecione a ação **"Gerar lote (10 simulações)"** no menu superior.
+3.  Clique em **Go (Ir)**.
+
+**O sistema irá automaticamente:**
+* Gerar 10 pacientes via módulo do Aluno 6.
+* Buscar imagens reais na pasta local.
+* Classificar cada caso via Adaptador do Aluno 8.
+* Salvar tudo no banco de dados com formatação correta.
 
 ------------------------------------------------------------------------
 
